@@ -38,13 +38,20 @@ export function shorten(text: string, max: number): string {
 
 export const DEFAULT_MIN_CHARS = 6;
 
+const SKIPPED_LINE = /^(?:```[^\s]*|\[(?:Image|Pasted text)\s+#\d+[^\]]*\])$/i;
+
 /**
- * The part of a prompt worth showing: its first non-empty line, cleaned. Null when the prompt
- * should not replace the current label: slash commands and short replies such as "ok" or "계속".
+ * The part of a prompt worth showing: its first non-empty line, cleaned, skipping
+ * code fences and paste/image placeholders. Null when the prompt should not replace
+ * the current label: slash commands and short replies such as "ok" or "계속".
  */
 export function labelFrom(prompt: string, minChars = DEFAULT_MIN_CHARS): string | null {
-  const first = prompt.split(/\r?\n/).map(clean).find((l) => l.length > 0) ?? "";
+  const first =
+    prompt
+      .split(/\r?\n/)
+      .map(clean)
+      .find((l) => l.length > 0 && !SKIPPED_LINE.test(l)) ?? "";
   if (!first || first.startsWith("/")) return null;
-  if (Array.from(clean(prompt)).length < minChars) return null;
+  if (Array.from(first).length < minChars) return null;
   return first;
 }

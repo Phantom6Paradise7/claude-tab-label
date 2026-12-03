@@ -45,7 +45,7 @@ The settings file is `$CLAUDE_CONFIG_DIR/settings.json` if that variable is set,
 
 ## What counts as a label
 
-Each prompt you send replaces the label with its first non-empty line, except:
+Each prompt you send replaces the label with its first non-empty line (skipping bare code fences like ```` ```ts ```` and paste placeholders like `[Image #1]` or `[Pasted text #1 ...]`), except:
 
 - **short replies** under 6 characters, such as `ok`, `yes`, `ㅇㅇ` or `계속해`, which keep the current label
 - **slash commands** such as `/compact`

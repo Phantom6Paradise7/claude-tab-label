@@ -35,3 +35,18 @@ test("labelFrom honours a custom minimum", () => {
   assert.equal(labelFrom("버그 고쳐", 5), "버그 고쳐");
   assert.equal(labelFrom("버그 고쳐", 6), null);
 });
+
+test("labelFrom skips leading code fences and paste placeholders", () => {
+  assert.equal(labelFrom("```ts\nconst x = 1;\n```"), "const x = 1;");
+  assert.equal(labelFrom("```\nsome error line\n```"), "some error line");
+  assert.equal(labelFrom("[Image #1]\nfix the button alignment"), "fix the button alignment");
+  assert.equal(
+    labelFrom("[Pasted text #1 +40 lines]\nwhy does this throw?"),
+    "why does this throw?",
+  );
+});
+
+test("labelFrom checks minChars against the chosen line, not the whole prompt", () => {
+  assert.equal(labelFrom("ok\n[Pasted text #1 +40 lines]"), null);
+  assert.equal(labelFrom("ok\nthis second line is much longer than six chars"), null);
+});
